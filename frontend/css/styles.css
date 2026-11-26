@@ -697,6 +697,9 @@ h2 {
     transform: none;
   }
 
+}
+
+@media (min-width: 1101px) and (max-width: 1399px) {
   .about-us {
     width: 92vw;
     height: auto;
@@ -757,6 +760,39 @@ h2 {
 
   .about-us__photos-lower {
     top: 260px;
+  }
+}
+
+@media (min-width: 1441px) {
+  .container,
+  footer {
+    max-width: 1536px;
+  }
+
+  .header::before {
+    left: max(0px, calc((100% - 1536px) / 2));
+    width: clamp(908px, 62vw, 952px);
+  }
+
+  .hero__container {
+    width: 100%;
+    height: clamp(714px, calc(37vw + 203px), 771px);
+    justify-content: space-between;
+    padding-inline: clamp(24px, 4vw, 80px);
+  }
+
+  .hero__line {
+    height: calc(100% - 203px);
+  }
+
+  .hero__line img {
+    display: block;
+    width: clamp(1px, 0.12vw, 2px);
+    height: 100%;
+  }
+
+  .about-us {
+    width: 100%;
   }
 }
 

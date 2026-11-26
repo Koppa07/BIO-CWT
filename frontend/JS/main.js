@@ -333,20 +333,32 @@ function setupConsultationForm() {
                     .trim();
 
 
-            if (
-                !name ||
-                !phone ||
-                !question
-            ) {
-
+            if (name.length < 3) {
                 showFormMessage(
-                    'Please fill in all fields.',
+                    'Name must be at least 3 characters long.',
                     true
                 );
 
                 return;
             }
 
+            if (!/^\+?\d+$/.test(phone) || phone.length < 7) {
+                showFormMessage(
+                    'Phone number may contain only digits.',
+                    true
+                );
+
+                return;
+            }
+
+            if (question.length < 5) {
+                showFormMessage(
+                    'Question must be at least 5 characters long.',
+                    true
+                );
+
+                return;
+            }
 
             const button =
                 form.querySelector(

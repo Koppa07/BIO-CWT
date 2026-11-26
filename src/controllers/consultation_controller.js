@@ -3,7 +3,14 @@ const pool = require('../config/db');
 exports.getConsultaionRequests = async (req, res) => {
   try {
     const result = await pool.query(
-            'SELECT * FROM consultation_requests ORDER BY created_at DESC'
+            `SELECT
+                consultation_requests.*,
+                customers.name,
+                customers.phone
+             FROM consultation_requests
+             JOIN customers
+                ON customers.id = consultation_requests.customer_id
+             ORDER BY consultation_requests.created_at DESC`
         );
 
     res.status(200).json(result.rows);
@@ -14,7 +21,14 @@ exports.getConsultaionRequests = async (req, res) => {
 
 exports.createConsultaionRequest = async (req, res) => {
   const { name, phone, question } = req.body;
-  if (!name || !phone || !question) {
+  if (
+        typeof name !== 'string' ||
+        typeof phone !== 'string' ||
+        typeof question !== 'string' ||
+        !name.trim() ||
+        !phone.trim() ||
+        !question.trim()
+    ) {
         return res.status(400).json({
             error: 'Name, phone and question are required'
         });
@@ -22,11 +36,18 @@ exports.createConsultaionRequest = async (req, res) => {
 
     try {
         const result = await pool.query(
-            `INSERT INTO consultation_requests
-            (name, phone, question)
-            VALUES ($1, $2, $3)
+            `WITH customer AS (
+                INSERT INTO customers (name, phone)
+                VALUES ($1, $2)
+                ON CONFLICT (phone)
+                DO UPDATE SET name = EXCLUDED.name
+                RETURNING id
+            )
+            INSERT INTO consultation_requests (customer_id, question)
+            SELECT id, $3
+            FROM customer
             RETURNING *`,
-            [name, phone, question]
+            [name.trim(), phone.trim(), question.trim()]
         );
 
         res.status(201).json(result.rows[0]);
@@ -42,9 +63,11 @@ exports.createConsultaionRequest = async (req, res) => {
 exports.updateConsultaionRequest = async (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
-  if (!status) {
+  if (
+        !['new', 'in_progress', 'completed'].includes(status)
+    ) {
         return res.status(400).json({
-            error: 'Status is required'
+            error: 'Status must be new, in_progress or completed'
         });
     }
 
